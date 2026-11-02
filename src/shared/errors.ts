@@ -1,0 +1,16 @@
+export const ERROR_CODES = [
+  'OLLAMA_UNAVAILABLE',
+  'MODEL_MISSING',
+  'TIMEOUT',
+  'EMPTY_RESPONSE',
+  'MALFORMED_RESPONSE',
+  'INPUT_EMPTY',
+  'INPUT_TOO_LONG',
+  'CANCELLED',
+  'NOTHING_SELECTED',
+  'APP_EXCLUDED',
+  'SELECTION_CHANGED',
+  'PASTE_FAILED'
+] as const
+
+export type ErrorCode = (typeof ERROR_CODES)[number]

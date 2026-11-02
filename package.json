@@ -1,0 +1,41 @@
+{
+  "name": "localwrite",
+  "version": "0.1.0",
+  "description": "Veylo, a local-first writing assistant for Windows, powered by Ollama",
+  "private": true,
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder --win nsis",
+    "pack": "electron-vite build && electron-builder --win --dir",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "smoke:win32": "tsx --tsconfig tsconfig.node.json scripts/win32-smoke.ts",
+    "e2e:hotkey": "tsx --tsconfig tsconfig.node.json scripts/e2e-hotkey.ts",
+    "e2e:settings": "tsx --tsconfig tsconfig.node.json scripts/e2e-settings.ts",
+    "benchmark": "tsx --tsconfig tsconfig.node.json scripts/benchmark.ts"
+  },
+  "dependencies": {
+    "koffi": "^3.3.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "electron": "^45.2.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

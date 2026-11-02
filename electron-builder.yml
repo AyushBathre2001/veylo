@@ -1,0 +1,34 @@
+appId: com.veylo.app
+productName: Veylo
+copyright: Copyright (c) Veylo
+
+directories:
+  output: release
+
+files:
+  - out/**
+  - package.json
+
+# koffi loads a native .node library, which cannot be loaded from inside the asar archive.
+asarUnpack:
+  - "**/node_modules/koffi/**"
+
+extraResources:
+  - from: src/renderer/assets/icon.png
+    to: icon.png
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+  # Embeds the icon, but does not sign the exe. Windows SmartScreen may warn on first run.
+  # signAndEditExecutable would also skip the icon.
+  signExecutable: false
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  shortcutName: Veylo
