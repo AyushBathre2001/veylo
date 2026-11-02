@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApplyResult, OllamaStatus } from '@shared/contracts'
 import type { Action, Settings } from '@shared/defaults'
 import type { PopupSession } from '@shared/ipc'
-import iconUrl from '../assets/icon.png'
 import { AppMark } from '../components/AppMark'
 import { Banner } from '../components/Banner'
 import { StatusBadge } from '../components/StatusBadge'
@@ -18,8 +17,6 @@ export function App(): React.JSX.Element {
   const [targetName, setTargetName] = useState('')
   const [copied, setCopied] = useState(false)
   const [canApply, setCanApply] = useState(false)
-  const [replaceField, setReplaceField] = useState(false)
-  const [presentation, setPresentation] = useState<'chip' | 'card'>('card')
   const [applying, setApplying] = useState(false)
   const [applyFailure, setApplyFailure] = useState<Extract<ApplyResult, { ok: false }> | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -28,7 +25,7 @@ export function App(): React.JSX.Element {
     setStatus(await window.localwrite.getStatus())
   }, [])
 
-  const { output, error, running, elapsed, run, cancel, reset, present } = useWrite(settings?.model)
+  const { output, error, running, elapsed, run, cancel, reset } = useWrite(settings?.model)
 
   const runAction = useCallback(
     (a: Action, text: string): void => {
@@ -73,28 +70,15 @@ export function App(): React.JSX.Element {
     setApplyFailure(null)
     setApplying(false)
     setCanApply(s.canApply)
-    setReplaceField(!!s.replaceField)
-    setPresentation(s.presentation === 'chip' ? 'chip' : 'card')
     setInput(s.text)
     setAction(s.action)
     setTargetName(s.targetName)
     void refreshStatus()
     void window.localwrite.getSettings().then(setSettings)
-    if (s.suggestion) {
-      present(
-        { text: s.suggestion.text, action: s.action, model: s.suggestion.model, durationMs: s.suggestion.durationMs },
-        s.text
-      )
-    } else if (s.text.trim()) void run(s.action, s.text)
+    if (s.text.trim()) void run(s.action, s.text)
     else setTimeout(() => inputRef.current?.focus(), 0)
   }
   useEffect(() => window.localwrite.onPopupSession((s) => onSession.current(s)), [])
-
-  useEffect(() => {
-    const bg = presentation === 'chip' ? 'transparent' : ''
-    document.documentElement.style.background = bg
-    document.body.style.background = bg
-  }, [presentation])
 
   const drag = useRef<{
     sx: number
@@ -138,15 +122,11 @@ export function App(): React.JSX.Element {
       void window.localwrite.movePopup(current.wx + event.screenX - current.sx, current.wy + event.screenY - current.sy)
     }
   }
-  const finishDrag = (open: boolean): void => {
-    const moved = drag.current?.moved ?? false
+  const finishDrag = (): void => {
     drag.current = null
-    if (open && !moved) {
-      void window.localwrite.expandPopup().then(() => setPresentation('card'))
-    }
   }
 
-  // Keyboard: Esc dismisses; 1/2/3 switch action; Ctrl+C copies the result when nothing is selected.
+  // Keyboard: Esc dismisses; 1–5 switch action; Ctrl+C copies the result when nothing is selected.
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       const inTextarea = e.target instanceof HTMLTextAreaElement
@@ -156,7 +136,7 @@ export function App(): React.JSX.Element {
       } else if (e.key === 'Enter' && (e.ctrlKey || !inTextarea) && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
         void apply(false)
-      } else if (!inTextarea && !e.ctrlKey && !e.altKey && !e.metaKey && '123'.includes(e.key) && e.key) {
+      } else if (!inTextarea && !e.ctrlKey && !e.altKey && !e.metaKey && '12345'.includes(e.key) && e.key) {
         runAction(ACTION_LIST[Number(e.key) - 1], input)
       } else if (e.ctrlKey && e.key.toLowerCase() === 'c' && !inTextarea) {
         if (!window.getSelection()?.toString()) {
@@ -172,30 +152,14 @@ export function App(): React.JSX.Element {
   const offline = status && !status.ok
   const missingModel = status?.ok && !status.modelInstalled
 
-  if (presentation === 'chip') {
-    return (
-      <button
-        type="button"
-        aria-label="Open Veylo"
-        className="flex h-screen w-screen cursor-pointer items-center justify-center bg-transparent"
-        onPointerDown={onDragDown}
-        onPointerMove={onDragMove}
-        onPointerUp={() => finishDrag(true)}
-        onPointerCancel={() => finishDrag(false)}
-      >
-        <img src={iconUrl} alt="" className="pointer-events-none size-10 rounded-full shadow-lg ring-1 ring-white/90" />
-      </button>
-    )
-  }
-
   return (
     <main className="flex h-screen flex-col gap-2 bg-slate-100 p-2.5">
       <header
         className="flex cursor-grab items-center justify-between gap-2 active:cursor-grabbing"
         onPointerDown={onDragDown}
         onPointerMove={onDragMove}
-        onPointerUp={() => finishDrag(false)}
-        onPointerCancel={() => finishDrag(false)}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
       >
         <div className="flex min-w-0 items-center gap-2">
           <AppMark className="size-5" />
@@ -235,29 +199,15 @@ export function App(): React.JSX.Element {
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Actions">
-        {ACTION_LIST.map((a, i) => (
-          <button
-            key={a}
-            onClick={() => runAction(a, input)}
-            disabled={!input.trim() || !!running}
-            aria-pressed={a === action}
-            title={`${ACTION_HINTS[a]}. Press ${i + 1}`}
-            className={`rounded-lg px-2 py-1.5 text-left text-xs font-medium shadow-sm transition active:translate-y-px disabled:opacity-40 ${
-              a === action
-                ? 'bg-blue-700 text-white'
-                : 'border border-slate-300 bg-white text-slate-800 enabled:hover:border-slate-400 enabled:hover:bg-slate-50'
-            }`}
-          >
-            <span className="flex items-center justify-between gap-1">
-              {ACTION_SHORT[a]}
-              <kbd className={a === action ? 'kbd border-blue-500 bg-blue-800 text-blue-50' : 'kbd'}>{i + 1}</kbd>
-            </span>
-            <span className={`mt-0.5 block truncate font-normal ${a === action ? 'text-blue-100' : 'text-slate-600'}`}>
-              {ACTION_HINTS[a]}
-            </span>
-          </button>
+      <div className="flex flex-col gap-1.5" role="group" aria-label="Actions">
+        {ACTION_LIST.slice(0, 1).map((a, i) => (
+          <ActionButton key={a} action={a} index={i} current={action} input={input} running={running} onRun={runAction} />
         ))}
+        <div className="grid grid-cols-4 gap-1.5">
+          {ACTION_LIST.slice(1).map((a, i) => (
+            <ActionButton key={a} action={a} index={i + 1} current={action} input={input} running={running} onRun={runAction} />
+          ))}
+        </div>
       </div>
 
       {error && (
@@ -312,15 +262,9 @@ export function App(): React.JSX.Element {
       <footer className="flex items-center justify-end gap-2">
         <span className="mr-auto text-xs text-slate-600">
           {canApply ? (
-            replaceField ? (
-              <>
-                Apply replaces the whole field · <kbd className="kbd">Esc</kbd>
-              </>
-            ) : (
-              <>
-                <kbd className="kbd">Enter</kbd> apply · <kbd className="kbd">Esc</kbd> dismiss
-              </>
-            )
+            <>
+              <kbd className="kbd">Enter</kbd> apply · <kbd className="kbd">Esc</kbd> dismiss
+            </>
           ) : (
             <>
               <kbd className="kbd">Esc</kbd> dismiss
@@ -345,5 +289,45 @@ export function App(): React.JSX.Element {
         )}
       </footer>
     </main>
+  )
+}
+
+function ActionButton({
+  action,
+  index,
+  current,
+  input,
+  running,
+  onRun
+}: {
+  action: Action
+  index: number
+  current: Action
+  input: string
+  running: Action | null
+  onRun: (action: Action, text: string) => void
+}): React.JSX.Element {
+  const active = action === current
+  return (
+    <button
+      type="button"
+      onClick={() => onRun(action, input)}
+      disabled={!input.trim() || !!running}
+      aria-pressed={active}
+      title={`${ACTION_HINTS[action]}. Press ${index + 1}`}
+      className={`rounded-lg px-2 py-1.5 text-left text-xs font-medium shadow-sm transition active:translate-y-px disabled:opacity-40 ${
+        active
+          ? 'bg-blue-700 text-white'
+          : 'border border-slate-300 bg-white text-slate-800 enabled:hover:border-slate-400 enabled:hover:bg-slate-50'
+      }`}
+    >
+      <span className="flex items-center justify-between gap-1">
+        {ACTION_SHORT[action]}
+        <kbd className={active ? 'kbd border-blue-500 bg-blue-800 text-blue-50' : 'kbd'}>{index + 1}</kbd>
+      </span>
+      <span className={`mt-0.5 block truncate font-normal ${active ? 'text-blue-100' : 'text-slate-600'}`}>
+        {ACTION_HINTS[action]}
+      </span>
+    </button>
   )
 }

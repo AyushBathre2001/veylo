@@ -1,4 +1,3 @@
-import type { Rect } from '../windows/placement'
 import { api } from './api'
 
 const PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -30,15 +29,6 @@ export function getForegroundWindow(): WindowInfo | null {
   const pid = [0]
   api.GetWindowThreadProcessId(hwnd, pid)
   return { hwnd, pid: pid[0], processName: getProcessName(pid[0]) }
-}
-
-export function getWindowBounds(hwnd: number): Rect | null {
-  const rect = { left: 0, top: 0, right: 0, bottom: 0 }
-  if (!api.GetWindowRect(hwnd, rect)) return null
-  const width = rect.right - rect.left
-  const height = rect.bottom - rect.top
-  if (width <= 0 || height <= 0) return null
-  return { x: rect.left, y: rect.top, width, height }
 }
 
 export function isWindowAlive(hwnd: number): boolean {

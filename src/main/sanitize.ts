@@ -40,6 +40,7 @@ export function sanitizeOutput(raw: string, input: string): SanitizeResult {
   }
 
   text = text.trim()
+  text = stripDashes(text).trim()
 
   if (!text) {
     return {
@@ -58,3 +59,17 @@ export function sanitizeOutput(raw: string, input: string): SanitizeResult {
   }
   return { ok: true, text }
 }
+
+/**
+ * Removes em dashes and en dashes so a model slip still reads like a normal sentence.
+ * Hyphens inside words are left alone. A number range such as 3–5 becomes 3-5.
+ */
+export function stripDashes(text: string): string {
+  return text
+    .replace(/(\d)\u2013(\d)/g, '$1-$2')
+    .replace(/\s*\u2014\s*/g, ', ')
+    .replace(/\s+\u2013\s+/g, ', ')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+([,.;:!?])/g, '$1')
+}
+

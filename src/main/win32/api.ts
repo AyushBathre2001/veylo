@@ -21,16 +21,9 @@ const KEYBDINPUT = koffi.struct('KEYBDINPUT', {
 })
 const INPUT_UNION = koffi.union('INPUT_UNION', { mi: MOUSEINPUT, ki: KEYBDINPUT })
 export const INPUT = koffi.struct('INPUT', { type: 'uint32', u: INPUT_UNION })
-const RECT = koffi.struct('RECT', {
-  left: 'int32',
-  top: 'int32',
-  right: 'int32',
-  bottom: 'int32'
-})
 
 export const api = {
   GetForegroundWindow: user32.func('intptr_t __stdcall GetForegroundWindow()'),
-  GetWindowRect: user32.func('bool __stdcall GetWindowRect(intptr_t hwnd, _Out_ RECT *rect)'),
   SetForegroundWindow: user32.func('bool __stdcall SetForegroundWindow(intptr_t hwnd)'),
   IsWindow: user32.func('bool __stdcall IsWindow(intptr_t hwnd)'),
   GetWindowThreadProcessId: user32.func(

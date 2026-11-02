@@ -19,7 +19,6 @@ const api: LocalWriteApi = {
     return () => ipcRenderer.removeListener(IPC.popupSession, listener)
   },
   hidePopup: () => ipcRenderer.invoke(IPC.popupHide),
-  expandPopup: () => ipcRenderer.invoke(IPC.popupExpand),
   movePopup: (x, y) => ipcRenderer.invoke(IPC.popupMove, { x, y }),
   getPopupBounds: () => ipcRenderer.invoke(IPC.popupBounds),
   apply: (req) => ipcRenderer.invoke(IPC.apply, req)

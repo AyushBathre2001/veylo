@@ -34,7 +34,7 @@ describe('resolveBaseUrl', () => {
 describe('prompts', () => {
   it('wraps user text in <text> tags and uses a distinct system prompt per action', () => {
     const c = buildMessages('correct', 'hi')
-    const r = buildMessages('rewrite', 'hi')
+    const r = buildMessages('professional', 'hi')
     expect(c[1].content.startsWith('<text>\nhi\n</text>')).toBe(true)
     expect(c[0].content).not.toBe(r[0].content)
   })
@@ -66,25 +66,25 @@ describe('runWrite', () => {
   })
   it('maps connection failure to OLLAMA_UNAVAILABLE', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
-    expect(await runWrite({ action: 'improve', text: 'hi', settings })).toMatchObject({
+    expect(await runWrite({ action: 'professional', text: 'hi', settings })).toMatchObject({
       error: { code: 'OLLAMA_UNAVAILABLE' }
     })
   })
   it('maps 404 to MODEL_MISSING', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ error: 'model not found' }, 404)))
-    expect(await runWrite({ action: 'improve', text: 'hi', settings })).toMatchObject({
+    expect(await runWrite({ action: 'professional', text: 'hi', settings })).toMatchObject({
       error: { code: 'MODEL_MISSING' }
     })
   })
   it('maps an empty model reply to EMPTY_RESPONSE', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ message: { content: '' } })))
-    expect(await runWrite({ action: 'improve', text: 'hi', settings })).toMatchObject({
+    expect(await runWrite({ action: 'professional', text: 'hi', settings })).toMatchObject({
       error: { code: 'EMPTY_RESPONSE' }
     })
   })
   it('maps a missing message to MALFORMED_RESPONSE', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({})))
-    expect(await runWrite({ action: 'improve', text: 'hi', settings })).toMatchObject({
+    expect(await runWrite({ action: 'professional', text: 'hi', settings })).toMatchObject({
       error: { code: 'MALFORMED_RESPONSE' }
     })
   })

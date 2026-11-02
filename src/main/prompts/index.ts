@@ -1,12 +1,13 @@
 import type { Action } from '@shared/defaults'
 import { CORRECT_PROMPT } from './correct'
-import { IMPROVE_PROMPT } from './improve'
-import { REWRITE_PROMPT } from './rewrite'
+import { CASUAL_PROMPT, GENZ_PROMPT, MODERN_PROMPT, PROFESSIONAL_PROMPT } from './tones'
 
 const PROMPTS: Record<Action, string> = {
   correct: CORRECT_PROMPT,
-  improve: IMPROVE_PROMPT,
-  rewrite: REWRITE_PROMPT
+  professional: PROFESSIONAL_PROMPT,
+  casual: CASUAL_PROMPT,
+  modern: MODERN_PROMPT,
+  genz: GENZ_PROMPT
 }
 
 export function buildMessages(

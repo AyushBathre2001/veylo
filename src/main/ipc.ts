@@ -15,8 +15,7 @@ import { registerHotkey, unregisterHotkey } from './flow/hotkey'
 import { getCapture, setCapture } from './flow/state'
 import { getStatus, runWrite } from './ollama/client'
 import { applyLaunchAtStartup } from './startup'
-import { expandPopup, getPopupBounds, hidePopup, movePopup, reshowPopup } from './windows/popup'
-import { suspendAutoCheck } from './flow/autocheck'
+import { getPopupBounds, hidePopup, movePopup, reshowPopup } from './windows/popup'
 import { openSettingsWindow } from './windows/settings'
 
 const inFlight = new Map<string, AbortController>()
@@ -99,7 +98,6 @@ export function registerIpc(hooks: { onSettingsChanged(): void }): void {
   })
 
   ipcMain.handle(IPC.popupHide, () => hidePopup())
-  ipcMain.handle(IPC.popupExpand, () => expandPopup())
   ipcMain.handle(IPC.popupBounds, () => getPopupBounds())
   ipcMain.handle(IPC.popupMove, (_e, raw: unknown) => {
     const parsed = z.object({ x: z.number(), y: z.number() }).safeParse(raw)
@@ -120,7 +118,6 @@ export function registerIpc(hooks: { onSettingsChanged(): void }): void {
       return { ok: false, copied: false, error: { code: 'PASTE_FAILED', message: 'Already applying.' } }
     }
     applying = true
-    suspendAutoCheck(true)
     try {
       hidePopup()
       const result = await applySuggestion({
@@ -133,7 +130,6 @@ export function registerIpc(hooks: { onSettingsChanged(): void }): void {
       return result
     } finally {
       applying = false
-      suspendAutoCheck(false)
     }
   })
 

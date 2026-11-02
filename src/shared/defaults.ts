@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { isValidAccelerator } from './accelerator'
 
-export const ACTIONS = ['correct', 'improve', 'rewrite'] as const
+export const ACTIONS = ['correct', 'professional', 'casual', 'modern', 'genz'] as const
 export type Action = (typeof ACTIONS)[number]
 
 export const DEFAULT_EXCLUDED_APPS = [
@@ -45,10 +45,6 @@ export const SettingsSchema = z.object({
   defaultAction: z.enum(ACTIONS).default('correct'),
   launchAtStartup: z.boolean().default(false),
   paused: z.boolean().default(false),
-  /** Read the focused text box while typing and offer a correction. */
-  autoCheck: z.boolean().default(true),
-  /** Last on-screen position of the live-check logo chip. */
-  chipPosition: z.object({ x: z.number(), y: z.number() }).optional(),
   excludedApps: z.array(z.string()).transform(normalizeExcludedApps).default(DEFAULT_EXCLUDED_APPS)
 })
 

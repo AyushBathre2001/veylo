@@ -10,7 +10,6 @@ export const IPC = {
   cancel: 'write:cancel',
   popupSession: 'popup:session',
   popupHide: 'popup:hide',
-  popupExpand: 'popup:expand',
   popupMove: 'popup:move',
   popupBounds: 'popup:bounds',
   apply: 'popup:apply',
@@ -47,12 +46,6 @@ export interface PopupSession {
   targetName: string
   /** True when a selection was captured, so Apply can paste back into that app. */
   canApply: boolean
-  /** True when Apply should replace the whole focused field, not a selection. */
-  replaceField?: boolean
-  /** Chip shows only the logo until the user opens the card. Hotkey sessions use the card. */
-  presentation?: 'chip' | 'card'
-  /** Already computed, so the popup must not request it again. */
-  suggestion?: { text: string; model: string; durationMs: number }
 }
 
 /** API exposed to renderers through the preload script. */
@@ -73,8 +66,6 @@ export interface LocalWriteApi {
   /** Subscribes to popup sessions. Returns an unsubscribe function. */
   onPopupSession(cb: (session: PopupSession) => void): () => void
   hidePopup(): Promise<void>
-  /** Grows the logo chip into the suggestion card. */
-  expandPopup(): Promise<void>
   movePopup(x: number, y: number): Promise<void>
   getPopupBounds(): Promise<{ x: number; y: number; width: number; height: number } | null>
   /** Replaces the captured selection in the original app with `text`. */

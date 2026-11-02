@@ -7,9 +7,7 @@ import {
   writeText
 } from '../win32/clipboard'
 import { focusWindow, getForegroundWindow, isWindowAlive } from '../win32/foreground'
-import { sendCopy, sendPaste, sendSelectAll, waitForModifiersReleased } from '../win32/keyboard'
-import { readFocused } from '../win32/focus-text'
-import { normalizeField } from './field'
+import { sendCopy, sendPaste, waitForModifiersReleased } from '../win32/keyboard'
 import type { Capture } from './state'
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
@@ -71,34 +69,11 @@ export async function applySuggestion(opts: {
 
   if (!stillFocused()) return lostFocus()
 
-  if (capture.replaceField) {
-    if (!force) {
-      const current = await readFocused()
-      const unchanged = !!current && normalizeField(current.text) === normalizeField(capture.text)
-      if (!unchanged) {
-        return {
-          ok: false,
-          copied: false,
-          error: {
-            code: 'SELECTION_CHANGED',
-            message: 'The text in the field changed since it was checked.'
-          }
-        }
-      }
-    }
-    if (!stillFocused()) return lostFocus()
-    if (!sendSelectAll()) {
-      return fallbackCopy(suggestion, `Could not select the text in ${capture.processName}.`)
-    }
-    await sleep(40)
-    if (!stillFocused()) return lostFocus()
-  }
-
   // Remember the user's clipboard so we can put it back afterwards.
   const snap = await snapshot()
   const before = getSequenceNumber()
 
-  if (!capture.replaceField && !force) {
+  if (!force) {
     let current: string | null = null
     if (!stillFocused()) return lostFocus()
     if (sendCopy()) {

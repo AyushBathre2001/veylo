@@ -3,8 +3,6 @@ export interface Capture {
   hwnd: number
   processName: string
   text: string
-  /** Apply selects the whole field, then pastes. */
-  replaceField?: boolean
 }
 
 let current: Capture | null = null

@@ -4,7 +4,6 @@ import { setCapture } from './state'
 import { getSettings } from '../settings'
 import { notify } from '../notify'
 import { showPopup } from '../windows/popup'
-import { suspendAutoCheck } from './autocheck'
 import { APP_NAME } from '@shared/brand'
 
 let busy = false
@@ -12,7 +11,6 @@ let busy = false
 async function onHotkey(): Promise<void> {
   if (busy) return
   busy = true
-  suspendAutoCheck(true)
   try {
     const settings = getSettings()
     if (settings.paused) {
@@ -58,7 +56,6 @@ async function onHotkey(): Promise<void> {
     }
   } finally {
     busy = false
-    suspendAutoCheck(false)
   }
 }
 

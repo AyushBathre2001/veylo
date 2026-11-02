@@ -281,28 +281,13 @@ export function App(): React.JSX.Element {
           <input
             type="checkbox"
             className="mt-0.5"
-            checked={settings.autoCheck}
-            onChange={(e) => void save({ autoCheck: e.target.checked })}
-          />
-          <span>
-            Check while I type
-            <span className="block text-xs text-slate-600">
-              After you pause, Veylo reads the focused text box and offers a correction. Apply replaces
-              the whole field. The shortcut still works when this is off.
-            </span>
-          </span>
-        </label>
-        <label className="flex items-start gap-2">
-          <input
-            type="checkbox"
-            className="mt-0.5"
             checked={settings.paused}
             onChange={(e) => void save({ paused: e.target.checked })}
           />
           <span>
             Pause Veylo
             <span className="block text-xs text-slate-600">
-              The shortcut and the live check do nothing while paused.
+              The shortcut does nothing while paused.
             </span>
           </span>
         </label>
@@ -333,11 +318,7 @@ export function App(): React.JSX.Element {
         <ul className="list-disc space-y-1 pl-5 text-slate-700">
           <li>Your text is sent only to Ollama on this computer. There are no cloud AI calls.</li>
           <li>Veylo has no analytics or telemetry, and never logs or stores what you write.</li>
-          <li>
-            With “Check while I type” on, Veylo reads the focused text box on this computer while you
-            write. Otherwise it reads text only when you press the shortcut. Text is replaced only when
-            you press Apply.
-          </li>
+          <li>Veylo reads text only when you press the shortcut. Text is replaced only when you press Apply.</li>
           <li>
             Suggestions Veylo puts on the clipboard are hidden from Windows clipboard history. The
             selection copied by the other app may still appear there if clipboard history is on.

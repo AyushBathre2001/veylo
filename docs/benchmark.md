@@ -2,7 +2,7 @@
 
 Run with `pnpm benchmark <model> [<model> ...]`. It uses the app's real Ollama client, prompts, and sanitizer, and loads each model cold first.
 
-Machine: Windows, 64 GB RAM, NVIDIA GTX 1650 (4 GB VRAM). Date: 2026-11-02.
+Machine: Windows, 64 GB RAM, NVIDIA GTX 1650 (4 GB VRAM). Date: 2026-11-02. This run used the earlier Improve and Rewrite actions. Current actions are Correct, Professional, Casual, Modern, and Gen Z.
 
 ## Models tested
 

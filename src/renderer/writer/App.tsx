@@ -70,7 +70,7 @@ export function App(): React.JSX.Element {
           <AppMark className="size-9" />
           <div>
             <h1 className="text-base font-semibold tracking-tight">Veylo</h1>
-            <p className="text-xs text-slate-600">Correct, improve, or rewrite. Stays on this computer.</p>
+            <p className="text-xs text-slate-600">Correct it, or restyle the same sentence. Stays on this computer.</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -147,25 +147,15 @@ export function App(): React.JSX.Element {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Actions">
-        {ACTION_LIST.map((a) => (
-          <button
-            key={a}
-            onClick={() => onAction(a)}
-            disabled={!canRun}
-            aria-pressed={a === active}
-            className={`rounded-xl px-3 py-2 text-left shadow-sm transition active:translate-y-px disabled:opacity-40 ${
-              a === active
-                ? 'bg-blue-700 text-white'
-                : 'border border-slate-300 bg-white text-slate-800 enabled:hover:border-slate-400 enabled:hover:bg-slate-50'
-            }`}
-          >
-            <span className="block text-sm font-medium">{ACTION_SHORT[a]}</span>
-            <span className={`mt-0.5 block truncate text-xs font-normal ${a === active ? 'text-blue-100' : 'text-slate-600'}`}>
-              {ACTION_HINTS[a]}
-            </span>
-          </button>
+      <div className="flex flex-col gap-2" role="group" aria-label="Actions">
+        {ACTION_LIST.slice(0, 1).map((a) => (
+          <WriterAction key={a} action={a} active={a === active} canRun={canRun} onAction={onAction} />
         ))}
+        <div className="grid grid-cols-4 gap-2">
+          {ACTION_LIST.slice(1).map((a) => (
+            <WriterAction key={a} action={a} active={a === active} canRun={canRun} onAction={onAction} />
+          ))}
+        </div>
       </div>
 
       {error && (
@@ -206,5 +196,36 @@ export function App(): React.JSX.Element {
         </div>
       </div>
     </main>
+  )
+}
+
+function WriterAction({
+  action,
+  active,
+  canRun,
+  onAction
+}: {
+  action: Action
+  active: boolean
+  canRun: boolean
+  onAction: (action: Action) => void
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      onClick={() => onAction(action)}
+      disabled={!canRun}
+      aria-pressed={active}
+      className={`rounded-xl px-3 py-2 text-left shadow-sm transition active:translate-y-px disabled:opacity-40 ${
+        active
+          ? 'bg-blue-700 text-white'
+          : 'border border-slate-300 bg-white text-slate-800 enabled:hover:border-slate-400 enabled:hover:bg-slate-50'
+      }`}
+    >
+      <span className="block text-sm font-medium">{ACTION_SHORT[action]}</span>
+      <span className={`mt-0.5 block truncate text-xs font-normal ${active ? 'text-blue-100' : 'text-slate-600'}`}>
+        {ACTION_HINTS[action]}
+      </span>
+    </button>
   )
 }

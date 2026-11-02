@@ -10,7 +10,7 @@
 **Product type:** Local-first AI writing assistant, a Windows desktop tray app
 **Primary AI runtime:** Ollama running on the user's own computer
 
-Veylo is a Grammarly-style assistant that corrects grammar, improves clarity, and rewrites text in **any Windows application**: browsers, Slack, WhatsApp, Word, Notepad, Teams, and others. It is used in two ways:
+Veylo corrects grammar and restyles the same sentence in **any Windows application**: browsers, Slack, WhatsApp, Word, Notepad, Teams, and others. It is used in two ways:
 
 1. **Hotkey popup:** The user selects text in any app and presses a global hotkey. A small popup near the cursor shows a suggestion. The user chooses Apply, Copy, or Dismiss.
 2. **Writer window:** From the tray, the user opens a standalone window, types or pastes text, picks an action, and copies the result.
@@ -20,8 +20,8 @@ Veylo is a Grammarly-style assistant that corrects grammar, improves clarity, an
 - **Local-first:** Writing content goes only to Ollama on the user's machine. No cloud LLM APIs.
 - **Privacy by default:** Do not collect, transmit, or persist typed content. No analytics or telemetry.
 - **User control:** Never silently replace text. The user must press Apply or Copy.
-- **Meaning preservation:** Keep intent, facts, names, and tone unless a rewrite is requested.
-- **Low interruption:** Nothing is replaced until the user presses Apply. With live check on, a suggestion can appear after the user pauses; the hotkey still works either way.
+- **Meaning preservation:** Keep intent, facts, and names. Correct changes as little as possible. A tone action restyles the same sentence.
+- **Low interruption:** Nothing appears until the hotkey, and nothing is replaced until the user presses Apply.
 - **Works everywhere (best effort):** If automatic apply is not possible in an app, Copy always works.
 - **Honest status:** Clearly say when Ollama is unavailable, a model is missing, or a request fails.
 
@@ -30,9 +30,7 @@ Veylo is a Grammarly-style assistant that corrects grammar, improves clarity, an
 A person who writes frequently across desktop and web apps and wants private, on-device English writing help.
 
 - Correct a Slack or WhatsApp message before sending.
-- Make an email sound more professional.
-- Rewrite an informal sentence in a natural tone.
-- Improve clarity without changing meaning.
+- Restyle the same sentence as professional, casual, modern, or Gen Z.
 
 ## 4. Scope and delivery phases
 
@@ -41,7 +39,7 @@ A person who writes frequently across desktop and web apps and wants private, on
 1. Windows tray app (Electron) that starts quietly and can launch at login.
 2. Global hotkey that captures the selected text from the foreground app.
 3. Popup near the cursor with original and suggested text.
-4. Actions: Correct grammar, Improve, Rewrite.
+4. Actions: Correct grammar, plus Professional, Casual, Modern, and Gen Z. Correct is the default.
 5. Apply (replace the selection), Copy, Dismiss.
 6. Writer window for manual typing and pasting.
 7. Local connection to Ollama; model selection; connection test.
@@ -51,7 +49,7 @@ A person who writes frequently across desktop and web apps and wants private, on
 
 ### Later
 
-- Tone selector (professional, casual, concise, friendly).
+- Tone selector is part of the MVP: Professional, Casual, Modern, and Gen Z.
 - "Check whole field" mode (select-all first).
 - Custom dictionary and writing preferences.
 - Structured diagnostics response (`correctedText`, `changes`, `detectedIssues`).
@@ -76,17 +74,23 @@ Do not let later features delay the MVP.
 
 - Frameless, always on top, compact.
 - Shows Ollama status (text plus icon), original text (editable), action buttons, suggestion, and Apply / Copy / Dismiss.
-- Shortcuts: `Enter` apply, `Ctrl+C` copy, `Esc` dismiss, `1` / `2` / `3` switch action.
+- Shortcuts: `Enter` apply, `Ctrl+C` copy, `Esc` dismiss, `1` through `5` switch action. Correct is `1`; the four tones are `2` through `5`.
 - Shows elapsed time and a Cancel button while running.
 - Reuses the previous result for an unchanged text and action.
 
 ### 5.3 Writing actions
 
-**Correct grammar:** Fix spelling, grammar, punctuation, and obvious usage errors. Preserve wording and structure. Add no new information.
+**Correct grammar:** Fix spelling, grammar, punctuation, and obvious usage errors. Preserve wording and structure. Add no new information. Do not use em dashes or en dashes.
 
-**Improve:** Improve clarity, flow, and naturalness. Keep meaning and approximate tone. Avoid unnecessary formality or verbosity.
+**Professional:** Restyle the same sentence so it is clear, polite, and workplace-ready.
 
-**Rewrite:** Rephrase more freely while preserving intent. Respect a selected tone when available. Do not invent details.
+**Casual:** Restyle it as relaxed everyday speech.
+
+**Modern:** Restyle it in a current, clean voice without heavy slang.
+
+**Gen Z:** Restyle it with natural current slang that stays readable. Do not force memes.
+
+Every action keeps the meaning and avoids em dashes and en dashes. A hyphen inside a word stays.
 
 ### 5.4 Applying suggestions safely
 
@@ -199,7 +203,7 @@ Sanitize output: strip preambles, wrapping quotes, code fences, leaked tags; rej
 - Never log raw user text; never write it to disk.
 - When Veylo writes to the clipboard, set `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0`, and `CanUploadToCloudClipboard = 0` so suggestions stay out of Windows clipboard history and cloud sync. Document that the target app's own copy of the selection may still appear in clipboard history if enabled.
 - Excluded-app list prevents capture in sensitive or dangerous apps (terminals by default).
-- Live check, when enabled, reads the focused text box locally after the user pauses. It does not log or store that text. Password fields are skipped. It can be turned off in settings, and Pause turns it off as well.
+- Text is read only when the user presses the hotkey. It is not logged or stored.
 - Treat captured text as untrusted; it must not override system instructions or trigger execution.
 - The app must not execute commands or browse files on behalf of text content.
 
@@ -249,7 +253,7 @@ localwrite/
       flow/      capture.ts, apply.ts
       win32/     foreground.ts, keyboard.ts, clipboard.ts, process.ts
       ollama/    client.ts
-      prompts/   correct.ts, improve.ts, rewrite.ts, rules.ts
+      prompts/   correct.ts, tones.ts, rules.ts
       windows/   popup.ts, writer.ts, settings.ts
     preload/     index.ts
     renderer/    popup/, writer/, settings/, components/, styles/

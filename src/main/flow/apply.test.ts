@@ -13,10 +13,7 @@ const h = vi.hoisted(() => ({
   copies: 0,
   restores: 0,
   loseFocusAfterClipboardSnapshot: false,
-  loseFocusAfterWrite: false,
-  fieldText: 'i has a apple' as string | null,
-  selects: 0,
-  selectOk: true
+  loseFocusAfterWrite: false
 }))
 
 vi.mock('../win32/clipboard', () => ({
@@ -59,15 +56,7 @@ vi.mock('../win32/keyboard', () => ({
   sendPaste: () => {
     if (h.pasteOk) h.pasted.push(h.clip)
     return h.pasteOk
-  },
-  sendSelectAll: () => {
-    h.selects++
-    return h.selectOk
   }
-}))
-vi.mock('../win32/focus-text', () => ({
-  readFocused: async () =>
-    h.fieldText === null ? null : { text: h.fieldText, x: 0, y: 0, width: 20, height: 20 }
 }))
 
 import { applySuggestion } from './apply'
@@ -88,10 +77,7 @@ beforeEach(() => {
     copies: 0,
     restores: 0,
     loseFocusAfterClipboardSnapshot: false,
-    loseFocusAfterWrite: false,
-    fieldText: 'i has a apple',
-    selects: 0,
-    selectOk: true
+    loseFocusAfterWrite: false
   })
 })
 
@@ -166,43 +152,6 @@ describe('applySuggestion', () => {
     expect(r).toMatchObject({ ok: false, copied: true, error: { code: 'PASTE_FAILED' } })
     expect(h.pasted).toEqual([])
     expect(h.clip).toBe('I have an apple.')
-  })
-
-  it('selects the whole field and pastes when that field is unchanged', async () => {
-    const r = await applySuggestion({
-      capture: { ...capture, replaceField: true },
-      suggestion: 'I have an apple.',
-      force: false
-    })
-    expect(r).toEqual({ ok: true })
-    expect(h.selects).toBe(1)
-    expect(h.copies).toBe(0)
-    expect(h.pasted).toEqual(['I have an apple.'])
-    expect(h.clip).toBe('USER CLIPBOARD')
-  })
-
-  it('does not select the field when its text changed', async () => {
-    h.fieldText = 'the user kept typing'
-    const r = await applySuggestion({
-      capture: { ...capture, replaceField: true },
-      suggestion: 'I have an apple.',
-      force: false
-    })
-    expect(r).toMatchObject({ ok: false, copied: false, error: { code: 'SELECTION_CHANGED' } })
-    expect(h.selects).toBe(0)
-    expect(h.pasted).toEqual([])
-  })
-
-  it('force replaces the field without re-reading it', async () => {
-    h.fieldText = 'the user kept typing'
-    const r = await applySuggestion({
-      capture: { ...capture, replaceField: true },
-      suggestion: 'I have an apple.',
-      force: true
-    })
-    expect(r.ok).toBe(true)
-    expect(h.selects).toBe(1)
-    expect(h.pasted).toEqual(['I have an apple.'])
   })
 
   it('leaves the suggestion copied when paste input is blocked', async () => {

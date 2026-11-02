@@ -22,7 +22,7 @@ describe('SettingsSchema', () => {
     expect(s.hotkey).toBe('Alt+Shift+G')
     expect(s.excludedApps).toEqual(DEFAULT_EXCLUDED_APPS)
     expect(s.allowRemoteOllama).toBe(false)
-    expect(s.autoCheck).toBe(true)
+    expect(s.defaultAction).toBe('correct')
   })
   it('rejects bad URLs and hotkeys', () => {
     expect(SettingsSchema.safeParse({ ollamaUrl: 'not a url' }).success).toBe(false)
@@ -41,13 +41,13 @@ describe('parseSettingsPatch', () => {
   })
   it('does not reset other settings when merged', () => {
     const current = SettingsSchema.parse({ model: 'qwen2.5:3b', paused: true, excludedApps: ['a.exe'] })
-    const r = parseSettingsPatch({ defaultAction: 'rewrite' })
+    const r = parseSettingsPatch({ defaultAction: 'professional' })
     if (!r.ok) throw new Error(r.message)
     const next = SettingsSchema.parse({ ...current, ...r.data })
     expect(next.model).toBe('qwen2.5:3b')
     expect(next.paused).toBe(true)
     expect(next.excludedApps).toEqual(['a.exe'])
-    expect(next.defaultAction).toBe('rewrite')
+    expect(next.defaultAction).toBe('professional')
   })
   it('rejects invalid values with a message and ignores the hotkey and unknown keys', () => {
     expect(parseSettingsPatch({ ollamaUrl: 'nope' })).toMatchObject({ ok: false })
@@ -69,6 +69,18 @@ describe('parseSettingsLenient', () => {
     expect(s.paused).toBe(true)
     expect(s.hotkey).toBe('Alt+Shift+G')
     expect(s.ollamaUrl).toBe('http://127.0.0.1:11434')
+  })
+  it('ignores removed live-check fields and an old default action', () => {
+    const s = parseSettingsLenient({
+      model: 'qwen2.5:3b',
+      autoCheck: true,
+      chipPosition: { x: 10, y: 20 },
+      defaultAction: 'rewrite'
+    })
+    expect(s.model).toBe('qwen2.5:3b')
+    expect(s.defaultAction).toBe('correct')
+    expect(s).not.toHaveProperty('autoCheck')
+    expect(s).not.toHaveProperty('chipPosition')
   })
   it('returns defaults for garbage input', () => {
     expect(parseSettingsLenient(null)).toEqual(SettingsSchema.parse({}))

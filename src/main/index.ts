@@ -9,7 +9,6 @@ import { createPopupWindow } from './windows/popup'
 import { openSettingsWindow } from './windows/settings'
 import { openWriterWindow } from './windows/writer'
 import { APP_ID, APP_NAME } from '@shared/brand'
-import { startAutoCheck, stopAutoCheck } from './flow/autocheck'
 
 const CSP =
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
@@ -42,7 +41,6 @@ if (!app.requestSingleInstanceLock()) {
     })
     registerIpc({ onSettingsChanged: () => tray.refresh() })
     createPopupWindow()
-    startAutoCheck()
 
     const { hotkey, launchAtStartup } = getSettings()
     applyLaunchAtStartup(launchAtStartup)
@@ -59,10 +57,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!process.argv.includes('--hidden')) openWriterWindow()
   })
 
-  app.on('will-quit', () => {
-    stopAutoCheck()
-    globalShortcut.unregisterAll()
-  })
+  app.on('will-quit', () => globalShortcut.unregisterAll())
 
   // Tray app: keep running when all windows are closed.
   app.on('window-all-closed', () => {})

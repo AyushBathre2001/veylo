@@ -57,7 +57,6 @@ export function sendChord(keys: number[]): boolean {
 
 export const sendCopy = (): boolean => sendChord([VK.CONTROL, VK.C])
 export const sendPaste = (): boolean => sendChord([VK.CONTROL, VK.V])
-export const sendSelectAll = (): boolean => sendChord([VK.CONTROL, VK.A])
 
 /**
  * Call right after a global hotkey fires. If Alt is still held, taps an unassigned key so the

@@ -48,4 +48,10 @@ describe('sanitizeOutput', () => {
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.error.code).toBe('MALFORMED_RESPONSE')
   })
+  it('replaces em dashes and en dashes, and keeps word hyphens', () => {
+    expect(ok('Bring the notes \u2014 the short ones.')).toBe('Bring the notes, the short ones.')
+    expect(ok('Use 3\u20135 examples, then stop.')).toBe('Use 3-5 examples, then stop.')
+    expect(ok('Monday \u2013 Friday works.')).toBe('Monday, Friday works.')
+    expect(ok('A well-known plan.')).toBe('A well-known plan.')
+  })
 })

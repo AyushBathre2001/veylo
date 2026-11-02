@@ -8,4 +8,6 @@ Output rules:
 - Do not add facts, names, dates, numbers, or commitments that are not in the input.
 - Keep proper nouns, URLs, email addresses, code, and technical terms unchanged unless clearly misspelled.
 - Keep the original line breaks and paragraph structure.
+- Never use an em dash or an en dash. Use a comma, period, colon, or parentheses instead. A hyphen inside a word is fine.
+- Sound like a person editing the sentence, not a model.
 - If the text is already correct, return it unchanged.`
