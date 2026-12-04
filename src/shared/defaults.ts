@@ -40,10 +40,12 @@ export function normalizeExcludedApps(list: string[]): string[] {
 export const SettingsSchema = z.object({
   ollamaUrl: z.string().refine(isHttpUrl, 'Must be an http or https URL').default('http://127.0.0.1:11434'),
   allowRemoteOllama: z.boolean().default(false),
-  model: z.string().default('llama3.2:3b-instruct-q4_K_M'),
+  model: z.string().default('llama3.2:3b'),
   hotkey: z.string().refine(isValidAccelerator, 'Invalid shortcut').default(DEFAULT_HOTKEY),
   defaultAction: z.enum(ACTIONS).default('correct'),
   launchAtStartup: z.boolean().default(false),
+  /** When true, Veylo starts the local Ollama app/server if the configured URL is on loopback. */
+  startOllamaWithVeylo: z.boolean().default(true),
   paused: z.boolean().default(false),
   excludedApps: z.array(z.string()).transform(normalizeExcludedApps).default(DEFAULT_EXCLUDED_APPS)
 })

@@ -14,6 +14,7 @@ import { applySuggestion } from './flow/apply'
 import { registerHotkey, unregisterHotkey } from './flow/hotkey'
 import { getCapture, setCapture } from './flow/state'
 import { getStatus, runWrite } from './ollama/client'
+import { ensureLocalOllamaRunning } from './ollama/launch'
 import { applyLaunchAtStartup } from './startup'
 import { getPopupBounds, hidePopup, movePopup, reshowPopup } from './windows/popup'
 import { openSettingsWindow } from './windows/settings'
@@ -86,10 +87,12 @@ export function registerIpc(hooks: { onSettingsChanged(): void }): void {
     const controller = new AbortController()
     inFlight.set(req.id, controller)
     try {
+      const settings = getSettings()
+      await ensureLocalOllamaRunning(settings)
       return await runWrite({
         action: req.action,
         text: req.text,
-        settings: getSettings(),
+        settings,
         signal: controller.signal
       })
     } finally {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getStatus, numPredictFor, resolveBaseUrl, runWrite } from './client'
+import { getStatus, isLoopbackOllamaUrl, numPredictFor, resolveBaseUrl, runWrite } from './client'
 import { buildMessages } from '../prompts'
 
 const settings = {
@@ -12,6 +12,15 @@ const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status })
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe('isLoopbackOllamaUrl', () => {
+  it('recognizes loopback hosts only', () => {
+    expect(isLoopbackOllamaUrl('http://127.0.0.1:11434')).toBe(true)
+    expect(isLoopbackOllamaUrl('http://localhost:11434/')).toBe(true)
+    expect(isLoopbackOllamaUrl('http://192.168.0.2:11434')).toBe(false)
+    expect(isLoopbackOllamaUrl('not-a-url')).toBe(false)
+  })
+})
 
 describe('resolveBaseUrl', () => {
   it('accepts loopback hosts', () => {

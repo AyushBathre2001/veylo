@@ -8,6 +8,15 @@ type OllamaSettings = Pick<Settings, 'ollamaUrl' | 'allowRemoteOllama' | 'model'
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1'])
 
+/** True when the configured URL points at Ollama on this machine (not a remote host). */
+export function isLoopbackOllamaUrl(ollamaUrl: string): boolean {
+  try {
+    return LOOPBACK_HOSTS.has(new URL(ollamaUrl).hostname)
+  } catch {
+    return false
+  }
+}
+
 function err(code: AppError['code'], message: string): { ok: false; error: AppError } {
   return { ok: false, error: { code, message } }
 }

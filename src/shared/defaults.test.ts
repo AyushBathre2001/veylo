@@ -23,6 +23,7 @@ describe('SettingsSchema', () => {
     expect(s.excludedApps).toEqual(DEFAULT_EXCLUDED_APPS)
     expect(s.allowRemoteOllama).toBe(false)
     expect(s.defaultAction).toBe('correct')
+    expect(s.startOllamaWithVeylo).toBe(true)
   })
   it('rejects bad URLs and hotkeys', () => {
     expect(SettingsSchema.safeParse({ ollamaUrl: 'not a url' }).success).toBe(false)

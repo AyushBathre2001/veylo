@@ -61,7 +61,7 @@ Apply puts the version you picked back into Notepad. The other versions stay ava
 ## Requirements
 
 - Windows 10 or 11, x64
-- [Ollama](https://ollama.com/download) running locally
+- [Ollama](https://ollama.com/download) installed locally (Veylo can start it for you; see Settings)
 - Node.js 22+ and pnpm, only if you are developing
 
 ## Install
@@ -70,13 +70,13 @@ Build the installer (see [Develop](#develop)) and run `release\Veylo Setup 0.1.0
 
 Veylo lives in the system tray. Closing the Writer window does not quit it. Use the tray menu to open Settings, pause the hotkey, or quit.
 
-You do not need `pnpm dev` after it is installed. Ollama still has to be running.
+You do not need `pnpm dev` after it is installed. With **Start Ollama when Veylo starts** on (the default), Veylo tries to launch local Ollama if the API is not already up.
 
 <details>
 <summary>Set up the model</summary>
 
 ```powershell
-ollama pull llama3.2:3b-instruct-q4_K_M
+ollama pull llama3.2:3b
 ```
 
 That is the default model. `docs/benchmark.md` records how it was chosen. You can pick any installed model in the Writer window or in Settings.
@@ -114,9 +114,9 @@ Those live scripts only type into a window they create themselves. Don't touch t
 
 Open Settings from the tray menu or the Writer window.
 
-- Ollama URL and a connection test
+- Ollama URL, connection test, and optional auto-start of local Ollama
 - Model, default action, and hotkey (click the field and press the new combo)
-- Launch at startup, and pause
+- Launch Veylo at startup, and pause
 - Excluded apps: the hotkey does nothing in these. Terminals are excluded by default, because Ctrl+C can stop a running command.
 
 ## Privacy
@@ -132,7 +132,7 @@ Open Settings from the tray menu or the Writer window.
 
 | Symptom | Fix |
 | --- | --- |
-| Status says Ollama is not running | Start Ollama, then use *Test connection* in Settings |
+| Status says Ollama is not running | Turn on *Start Ollama when Veylo starts* in Settings, install Ollama if needed, or start it yourself, then use *Test connection* |
 | Model not found | `ollama pull <model>`, or choose another in Settings |
 | Hotkey does nothing | Check that it is not paused in the tray, the app is not excluded, and another program is not using the same combo |
 | Hotkey failed to register at startup | Pick a different combo in Settings |

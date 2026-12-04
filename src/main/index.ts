@@ -3,6 +3,7 @@ import { registerIpc } from './ipc'
 import { registerHotkey } from './flow/hotkey'
 import { getSettings, updateSettings } from './settings'
 import { notify } from './notify'
+import { ensureLocalOllamaRunning } from './ollama/launch'
 import { applyLaunchAtStartup } from './startup'
 import { createTray } from './tray'
 import { createPopupWindow } from './windows/popup'
@@ -42,8 +43,10 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc({ onSettingsChanged: () => tray.refresh() })
     createPopupWindow()
 
-    const { hotkey, launchAtStartup } = getSettings()
+    const settings = getSettings()
+    const { hotkey, launchAtStartup } = settings
     applyLaunchAtStartup(launchAtStartup)
+    void ensureLocalOllamaRunning(settings)
     if (!registerHotkey(hotkey)) {
       notify(
         `${APP_NAME} hotkey unavailable`,

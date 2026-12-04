@@ -147,6 +147,22 @@ export function App(): React.JSX.Element {
           <input
             type="checkbox"
             className="mt-0.5"
+            checked={settings.startOllamaWithVeylo}
+            onChange={(e) => void save({ startOllamaWithVeylo: e.target.checked })}
+          />
+          <span>
+            Start Ollama when Veylo starts
+            <span className="block text-xs text-slate-600">
+              Only for a local URL (127.0.0.1 or localhost). Veylo launches the Ollama app or{' '}
+              <code className="rounded bg-slate-100 px-1">ollama serve</code> if the API is not
+              already running.
+            </span>
+          </span>
+        </label>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-0.5"
             checked={remoteDraft}
             onChange={(e) => setRemoteDraft(e.target.checked)}
           />
